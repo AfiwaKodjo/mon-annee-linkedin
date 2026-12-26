@@ -15,10 +15,9 @@ const stage = new StageView(document.querySelector('#stage'));
 const playerView = new PlayerView(document.querySelector('#preview'));
 const settingsView = new SettingsView(document.querySelector('#settings'));
 
-const player = new PlayerController({ model, stage, view: playerView, music });
+const player = new PlayerController({ model, stage, view: playerView });
 new SettingsController({ model, view: settingsView, player });
 new ExportController({ model, stage, view: settingsView, player, music });
-playerView.onFullscreen(() => settingsView.showExportMessage('Le plein écran n’est pas disponible ici.'));
 
 // Le modèle change → on redessine
 model.addEventListener('change', () => {

@@ -36,11 +36,11 @@ js/views/             VUE : ce qu'on voit
   scenes/               une scène de la vidéo = un fichier
   Pen.js                outils de dessin (texte, formes)
   palettes.js           couleurs
-  PlayerView.js         boutons sous l'aperçu
+  PlayerView.js         aperçu et barre de progression
   SettingsView.js       colonne de réglages
 js/controllers/       CONTRÔLEUR : relie les actions au modèle et aux vues
   SettingsController.js fichier, style
-  PlayerController.js   lecture, pause, son
+  PlayerController.js   lecture automatique en boucle
   ExportController.js   vidéo et image
 js/services/          musique, enregistrement vidéo, partage/téléchargement, appareil
 tests/                tests du modèle

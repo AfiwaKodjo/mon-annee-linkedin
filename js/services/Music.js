@@ -18,23 +18,22 @@ export class Music {
     this.#output = null;
   }
 
-  /** Joue de `from` à `end` (secondes) vers les sorties données. */
-  play(from, end, destinations = [this.context.destination]) {
+  /** Joue la musique pendant `duration` secondes vers la sortie donnée (la vidéo). */
+  play(duration, destination) {
     const { context } = this;
     context.resume();
     this.stop();
     this.#output = context.createGain();
     this.#output.gain.value = 0.5;
-    destinations.forEach((destination) => this.#output.connect(destination));
+    this.#output.connect(destination);
 
-    const origin = context.currentTime + 0.06 - from;
+    const origin = context.currentTime + 0.06;
     const noise = this.#createNoise();
     const half = BEAT / 2;
     const bassNotes = [45, 41, 48, 43]; // la, fa, do, sol
     const arpeggio = [0, 7, 12, 16, 19, 16, 12, 7];
 
-    for (let n = 0; n * half < end - 0.5; n++) {
-      if (n * half < from) continue;
+    for (let n = 0; n * half < duration - 0.5; n++) {
       const when = origin + n * half;
       const step = n % 8;
       const root = bassNotes[Math.floor(n / 8) % 4];

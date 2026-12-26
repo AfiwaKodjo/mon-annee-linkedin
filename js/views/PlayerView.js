@@ -1,39 +1,20 @@
 import { LAST_SCENE_EXTRA, SCENE_SECONDS, clamp } from './animation.js';
 
-/** Les boutons sous l'aperçu et la barre de progression. */
+/** L'aperçu et sa barre de progression. */
 export class PlayerView {
   constructor(root) {
     this.canvas = root.querySelector('#stage');
     this.segments = root.querySelector('#segments');
-    this.playButton = root.querySelector('#play');
-    this.soundButton = root.querySelector('#sound');
-    this.fullscreenButton = root.querySelector('#fullscreen');
   }
 
-  onPlay(handler) {
-    this.playButton.addEventListener('click', handler);
-    this.canvas.addEventListener('click', handler);
-  }
-
-  onSound(handler) { this.soundButton.addEventListener('click', handler); }
+  /** Toucher l'aperçu met en pause, retoucher relance. */
+  onToggle(handler) { this.canvas.addEventListener('click', handler); }
 
   onSeek(handler) {
     this.segments.addEventListener('click', (event) => {
       const button = event.target.closest('button');
       if (button) handler(Number(button.dataset.index));
     });
-  }
-
-  onFullscreen(handler) {
-    if (!this.canvas.requestFullscreen) this.fullscreenButton.hidden = true; // iPhone
-    this.fullscreenButton.addEventListener('click', () => this.canvas.requestFullscreen().catch(handler));
-  }
-
-  setPlaying(playing) { this.playButton.textContent = playing ? 'Pause' : 'Lire'; }
-
-  setSound(on) {
-    this.soundButton.textContent = on ? 'Son activé' : 'Son coupé';
-    this.soundButton.ariaPressed = String(on);
   }
 
   showProgress(time, sceneCount) {

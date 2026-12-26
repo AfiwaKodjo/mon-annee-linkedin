@@ -75,8 +75,6 @@ video { width: 100%; border-radius: 12px; background: #000; }
   main { gap: 16px; }
   #stage { max-height: 32svh; }
   #preview { padding-block: 6px; }
-  #preview .row { gap: 6px; }
-  #preview .row button { flex: 1; padding-inline: 4px; font-size: 14px; white-space: nowrap; }
   #record, #image, #save { width: 100%; }
 }
 
@@ -100,7 +98,6 @@ video { width: 100%; border-radius: 12px; background: #000; }
   h1 { font-size: 26px; }
   header p { display: none; }
   #stage { max-height: calc(100svh - 120px); }
-  #preview .row button { flex: 1; padding-inline: 8px; }
 }
 
 /* Très grand écran */

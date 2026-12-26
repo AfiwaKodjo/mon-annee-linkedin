@@ -1,22 +1,27 @@
 import { SCENE_SECONDS } from '../views/animation.js';
 
-/** Lecture, pause, avance et son. Garde la position dans l'animation. */
+/** L'animation démarre et tourne en boucle toute seule. Garde la position dans l'animation. */
 export class PlayerController {
   #startedAt = 0;
+  #resumeOnReturn = false;
 
-  constructor({ model, stage, view, music }) {
-    Object.assign(this, { model, stage, view, music });
+  constructor({ model, stage, view }) {
+    Object.assign(this, { model, stage, view });
     this.time = 0;
     this.playing = false;
-    this.soundOn = false;
     this.locked = false; // vrai pendant un enregistrement
     this.onEnd = null; // si défini, remplace la lecture en boucle
 
-    view.onPlay(() => this.locked || (this.playing ? this.pause() : this.play()));
+    view.onToggle(() => this.locked || (this.playing ? this.pause() : this.play()));
     view.onSeek((index) => this.locked || this.seek(index * SCENE_SECONDS));
-    view.onSound(() => this.locked || this.toggleSound());
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden && this.playing && !this.locked) this.pause();
+      if (this.locked) return;
+      if (document.hidden) {
+        this.#resumeOnReturn = this.playing;
+        this.pause();
+      } else if (this.#resumeOnReturn) {
+        this.play();
+      }
     });
   }
 
@@ -26,15 +31,11 @@ export class PlayerController {
     this.time = from >= this.duration - 0.05 ? 0 : from;
     this.#startedAt = seconds() - this.time;
     this.playing = true;
-    this.view.setPlaying(true);
-    if (this.soundOn && !this.locked) this.music.play(this.time, this.duration);
     requestAnimationFrame(() => this.#tick());
   }
 
   pause() {
     this.playing = false;
-    this.music.stop();
-    this.view.setPlaying(false);
   }
 
   seek(time) {
@@ -58,14 +59,6 @@ export class PlayerController {
     this.pause();
     this.time = this.duration - 0.02;
     this.refresh();
-  }
-
-  toggleSound() {
-    this.soundOn = !this.soundOn;
-    this.view.setSound(this.soundOn);
-    if (!this.playing) return;
-    if (this.soundOn) this.music.play(this.time, this.duration);
-    else this.music.stop();
   }
 
   refresh() {

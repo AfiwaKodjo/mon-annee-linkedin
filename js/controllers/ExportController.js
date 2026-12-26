@@ -37,8 +37,7 @@ export class ExportController {
 
     const audio = music.createDestination();
     const finished = this.recorder.start(this.stage.canvas, audio.stream);
-    const outputs = player.soundOn ? [audio, music.context.destination] : [audio];
-    music.play(0, player.duration, outputs);
+    music.play(player.duration, audio);
     player.play(0);
 
     const letScreenSleep = await keepScreenOn();
@@ -46,7 +45,9 @@ export class ExportController {
     letScreenSleep();
     player.onEnd = null;
     player.locked = false;
+    music.stop();
     view.setRecording(false);
+    player.play(0); // l'aperçu repart
     if (!video) return;
     if (this.#video) URL.revokeObjectURL(this.#video.url);
     this.#video = { ...video, url: URL.createObjectURL(video.blob) };
@@ -63,7 +64,10 @@ export class ExportController {
   #saveImage() {
     if (this.recorder.isRecording) return;
     this.player.showLastFrame();
-    this.stage.canvas.toBlob((blob) => saveFile(blob, this.#fileName('png')));
+    this.stage.canvas.toBlob((blob) => {
+      this.player.play(0);
+      saveFile(blob, this.#fileName('png'));
+    });
   }
 
   #fileName(extension) {
