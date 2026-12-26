@@ -1,5 +1,6 @@
 import { bounce, easeOut, progress } from '../animation.js';
 import { formatNumber } from '../../models/dates.js';
+import { SITE } from '../site.js';
 import { keyNumbers } from './numbers.js';
 
 /** La carte finale : le mot de la fin d'un côté, le résumé de l'autre. C'est aussi l'image exportée. */
@@ -34,7 +35,10 @@ function drawEnding({ pen, time, content, stats, colors, width, height, unit, ma
   const x = area.x + margin;
   const textWidth = area.width - 2 * margin;
   pen.text('Merci à vous', x, portrait ? margin : height * 0.2, textWidth - unit * 0.26, unit * 0.07, unit * 0.05, colors.ink, { time, start: 0.3, plain: true });
-  pen.text(`On continue en ${Number(stats.year) + 1}`, x, height * (portrait ? 0.15 : 0.3), textWidth, height * (portrait ? 0.17 : 0.34), unit * 0.14, colors.ink, { time, start: 0.4, valign: 0.5 });
+  pen.text(`On continue en ${Number(stats.year) + 1}`, x, height * (portrait ? 0.115 : 0.3), textWidth, height * (portrait ? 0.17 : 0.34), unit * 0.14, colors.ink, { time, start: 0.4, valign: 0.5 });
+
+  pen.text('Fais le tien :', x, height * (portrait ? 0.3 : 0.67), textWidth, unit * 0.05, unit * 0.036, colors.ink, { time, start: 0.6, plain: true });
+  pen.text(SITE, x, height * (portrait ? 0.333 : 0.715), textWidth, unit * 0.05, unit * 0.036, colors.ink, { time, start: 0.7, plain: true });
 
   if (content.link && time > 0.8) {
     const h = unit * 0.085;
