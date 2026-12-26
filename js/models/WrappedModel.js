@@ -2,7 +2,7 @@ import { readXlsx } from './XlsxReader.js';
 import { analyseStats } from './LinkedInStats.js';
 import { readCheckedFile } from './checkFile.js';
 
-const STORAGE_KEY = 'mon-annee-linkedin-v2';
+const STORAGE_KEY = 'mon-annee-linkedin-v3';
 
 /**
  * L'état de l'application : les données de la personne, ou rien tant qu'elle
