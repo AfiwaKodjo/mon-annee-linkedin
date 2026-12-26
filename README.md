@@ -31,6 +31,8 @@ JavaScript sans framework, organisé en MVC :
 
 Quand on dépose un fichier : `WelcomeView` → `WelcomeController` → `WrappedModel`, qui calcule et émet `change`. L'écran change et `ExportController` prépare la vidéo.
 
+Un fichier refusé donne une `ImportError` avec un code ; le texte affiché est dans `js/views/importMessages.js`.
+
 ## Limites
 
 - LinkedIn ne donne pas le titre des posts : le top 5 affiche les mots de leur lien.

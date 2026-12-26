@@ -1,3 +1,5 @@
+import { ImportError } from './ImportError.js';
+
 /**
  * Lit un fichier .xlsx dans le navigateur, sans bibliothèque.
  * Un .xlsx est un ZIP qui contient des fichiers XML : on ouvre le ZIP,
@@ -7,6 +9,16 @@
  * @returns {Promise<string[][][]>} feuilles > lignes > cellules (en texte)
  */
 export async function readXlsx(buffer) {
+  if (typeof DecompressionStream === 'undefined') throw new ImportError('old-browser');
+  try {
+    return await readSheets(buffer);
+  } catch (error) {
+    if (error instanceof ImportError) throw error;
+    throw new ImportError('damaged'); // ZIP coupé, compression ou XML illisible
+  }
+}
+
+async function readSheets(buffer) {
   const zip = openZip(buffer);
   const sharedStrings = zip.has('xl/sharedStrings.xml')
     ? elements(await zip.xml('xl/sharedStrings.xml'), 'si').map(textOf)
@@ -15,6 +27,7 @@ export async function readXlsx(buffer) {
   const sheetNames = zip.names()
     .filter((name) => /^xl\/worksheets\/sheet\d+\.xml$/.test(name))
     .sort((a, b) => sheetNumber(a) - sheetNumber(b));
+  if (!sheetNames.length) throw new ImportError('not-excel'); // un autre ZIP : archive, .docx...
 
   const sheets = [];
   for (const name of sheetNames) {
@@ -65,7 +78,7 @@ function openZip(buffer) {
 
   let end = buffer.byteLength - 22;
   while (end >= 0 && view.getUint32(end, true) !== END_OF_ZIP) end--;
-  if (end < 0) throw new Error('Ce fichier n’est pas un .xlsx');
+  if (end < 0) throw new ImportError('damaged');
 
   let position = view.getUint32(end + 16, true);
   for (let count = view.getUint16(end + 10, true); count > 0; count--) {
@@ -89,7 +102,9 @@ function openZip(buffer) {
       if (compressed) {
         blob = await new Response(blob.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
       }
-      return new DOMParser().parseFromString(await blob.text(), 'text/xml');
+      const xml = new DOMParser().parseFromString(await blob.text(), 'text/xml');
+      if (xml.querySelector('parsererror')) throw new ImportError('damaged');
+      return xml;
     },
   };
 }

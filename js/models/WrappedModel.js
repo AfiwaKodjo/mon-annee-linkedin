@@ -1,5 +1,6 @@
 import { readXlsx } from './XlsxReader.js';
 import { analyseStats } from './LinkedInStats.js';
+import { readCheckedFile } from './checkFile.js';
 
 const STORAGE_KEY = 'mon-annee-linkedin-v2';
 
@@ -20,9 +21,9 @@ export class WrappedModel extends EventTarget {
   get hasStats() { return this.content !== null; }
   get stats() { return this.content?.stats ?? null; }
 
-  /** Lit le fichier exporté depuis LinkedIn et calcule tout. */
+  /** Lit le fichier exporté depuis LinkedIn et calcule tout. Lève une ImportError s'il ne convient pas. */
   async importFile(file) {
-    const { stats, firstName, profile } = analyseStats(await readXlsx(await file.arrayBuffer()), file.name);
+    const { stats, firstName, profile } = analyseStats(await readXlsx(await readCheckedFile(file)), file.name);
     this.content = {
       stats,
       firstName,
@@ -53,7 +54,8 @@ export class WrappedModel extends EventTarget {
 
   #restore() {
     try {
-      this.content = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (saved?.stats?.year && saved.stats.impressions > 0 && Array.isArray(saved.topLabels)) this.content = saved;
     } catch { /* rien à faire */ }
   }
 }

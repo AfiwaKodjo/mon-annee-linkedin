@@ -40,7 +40,8 @@ header p { max-width: 42ch; margin: 10px 0 0; }
 .note, .notice { font-size: 14px; }
 .notice { padding: 12px; border-radius: 12px; background: var(--hover); }
 .notice p { margin: 0 0 10px; }
-.alert { background: var(--highlight); }
+.alert, .error { background: var(--highlight); }
+.error { padding: 12px; border-radius: 12px; font-weight: 700; }
 
 /* Un écran à la fois */
 main[data-screen='welcome'] .on-story,

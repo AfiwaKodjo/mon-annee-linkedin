@@ -7,8 +7,10 @@
  * Aucun accès à la page ici : ce fichier se teste tout seul (voir tests/).
  */
 import { WEEKDAYS, wrappedYear } from './dates.js';
+import { ImportError } from './ImportError.js';
 import { chooseGenre } from './genre.js';
 
+const MIN_DAYS = 300; // en dessous, on ne peut pas parler d'une « année »
 const MAX_LISTED_POSTS = 50; // LinkedIn ne liste pas plus de 50 posts
 
 export function analyseStats(sheets, fileName = '') {
@@ -16,6 +18,8 @@ export function analyseStats(sheets, fileName = '') {
   const from = daily[0].date;
   const to = daily.at(-1).date;
   const impressions = sum(daily, 'impressions');
+  if (daily.length < MIN_DAYS) throw new ImportError('too-short', { days: daily.length });
+  if (!impressions) throw new ImportError('no-activity');
 
   const listed = readPosts(sheets, daily.toIso);
   const published = listed.all.filter((post) => post.date >= from && post.date <= to);
@@ -53,7 +57,7 @@ function readDaily(sheets) {
   const rows = sheets
     .map((sheet) => sheet.filter((row) => isDate(row[0])))
     .find((dated) => dated.length > 6 && isNumber(dated[0][1]) && isNumber(dated[0][2]));
-  if (!rows) throw new Error('Feuille des impressions par jour introuvable');
+  if (!rows) throw new ImportError(comesFromLinkedIn(sheets) ? 'wrong-export' : 'not-linkedin');
 
   const toIso = dateParser(rows.map((row) => row[0]));
   const daily = rows
@@ -61,6 +65,12 @@ function readDaily(sheets) {
     .sort((a, b) => a.date.localeCompare(b.date));
   daily.toIso = toIso; // le même format de date sert pour les autres feuilles
   return daily;
+}
+
+/** Un autre export LinkedIn : un seul post, ou les abonnés sans les vues. */
+function comesFromLinkedIn(sheets) {
+  return sheets.flat(2).some((cell) => /linkedin\.com/i.test(cell || ''))
+    || sheets.some((sheet) => sheet.filter((row) => isDate(row[0]) && isNumber(row[1])).length > 6);
 }
 
 /** Feuille « Abonnés » : date | nouveaux abonnés */
@@ -150,7 +160,15 @@ const isNumber = (text) => /^[\d\s.,]+$/.test(text || '');
 const weekday = (iso) => WEEKDAYS[new Date(`${iso}T12:00`).getDay()];
 
 const isExcelDate = (text) => /^\d{5}$/.test(text) && Number(text) > 40000 && Number(text) < 60000;
-const isDate = (text) => /^\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4}$/.test(text || '') || isExcelDate(text);
+const isDate = (text) => isExcelDate(text) || isWrittenDate(text || '');
+
+/** Une date écrite et possible : « 45/13/2026 » est ignoré. */
+function isWrittenDate(text) {
+  if (!/^\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4}$/.test(text)) return false;
+  const [a, b, c] = text.split(/\D/).map(Number);
+  const [first, second] = a > 31 ? [b, c] : [a, b];
+  return first >= 1 && second >= 1 && Math.min(first, second) <= 12 && Math.max(first, second) <= 31;
+}
 
 /** 27/12/2025 en France, 12/27/2025 aux États-Unis : on devine avec l'ensemble des dates. */
 function dateParser(samples) {

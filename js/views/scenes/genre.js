@@ -2,7 +2,7 @@ import { bounce, progress, pulse } from '../animation.js';
 
 export const genre = {
   id: 'genre',
-  isAvailable: () => true,
+  isAvailable: ({ stats }) => stats.postCount > 0,
 
   draw({ pen, time, stats, colors, width, height, unit, portrait }) {
     const { name, reason, tags } = stats.genre;

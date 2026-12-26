@@ -29,7 +29,17 @@ export class WelcomeView {
 
   onSendLink(handler) { this.linkButton.addEventListener('click', handler); }
 
-  showMessage(text) { this.message.textContent = text; }
+  showMessage(text) {
+    this.message.textContent = text;
+    this.message.classList.remove('error');
+  }
+
+  showError(text) {
+    this.message.textContent = text;
+    this.message.classList.add('error');
+    this.message.scrollIntoView({ block: 'nearest' });
+  }
+
   showLinkMessage(text) { this.linkButton.textContent = text; }
   showInAppNotice() { this.inAppNotice.hidden = false; }
 }
