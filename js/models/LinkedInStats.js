@@ -6,7 +6,7 @@
  *
  * Aucun accès à la page ici : ce fichier se teste tout seul (voir tests/).
  */
-import { WEEKDAYS, wrappedYear } from './dates.js';
+import { wrappedYear } from './dates.js';
 import { ImportError } from './ImportError.js';
 import { chooseGenre } from './genre.js';
 
@@ -45,7 +45,7 @@ export function analyseStats(sheets, fileName = '') {
     hashtag: favouriteHashtag(published),
     places: readPlaces(sheets),
   };
-  stats.genre = chooseGenre(stats, published.map((post) => weekday(post.date)));
+  stats.genre = chooseGenre(stats, published.map((post) => post.date));
 
   return { stats, firstName: firstNameFrom(fileName), profile: profileFrom(listed.byImpressions) };
 }
@@ -157,7 +157,6 @@ function favouriteHashtag(posts) {
 const sum = (rows, key) => rows.reduce((total, row) => total + row[key], 0);
 const toNumber = (text) => Number(String(text ?? '').replace(/\D/g, '')) || 0;
 const isNumber = (text) => /^[\d\s.,]+$/.test(text || '');
-const weekday = (iso) => WEEKDAYS[new Date(`${iso}T12:00`).getDay()];
 
 const isExcelDate = (text) => /^\d{5}$/.test(text) && Number(text) > 40000 && Number(text) < 60000;
 const isDate = (text) => isExcelDate(text) || isWrittenDate(text || '');
