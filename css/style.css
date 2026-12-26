@@ -1,0 +1,109 @@
+@font-face { font-family: Unbounded; font-weight: 900; font-display: swap; src: url(../fonts/unbounded-latin-900-normal.woff2) format('woff2'); }
+@font-face { font-family: Onest; font-weight: 500; font-display: swap; src: url(../fonts/onest-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: Onest; font-weight: 700; font-display: swap; src: url(../fonts/onest-latin-700-normal.woff2) format('woff2'); }
+
+:root {
+  color-scheme: light;
+  --background: #ffd21f;
+  --ink: #1c0638;
+  --paper: #fff6ea;
+  --accent: #4a12c4;
+  --highlight: #ff3d8b;
+}
+
+/* ---------- base ---------- */
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body { margin: 0; overflow-x: clip; background: var(--background); color: var(--ink); font: 500 16px/1.5 Onest, system-ui, sans-serif; }
+h1, legend { font-family: Unbounded, Onest, sans-serif; font-weight: 900; line-height: 1.1; }
+h1 { margin: 0; font-size: clamp(28px, 4.6vw, 46px); }
+a { color: var(--accent); font-weight: 700; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- mise en page ---------- */
+main { display: grid; gap: 28px; max-width: 1240px; margin: auto; padding: max(22px, env(safe-area-inset-top)) max(16px, 3vw, env(safe-area-inset-right)) max(60px, env(safe-area-inset-bottom)) max(16px, 3vw, env(safe-area-inset-left)); }
+header { display: flex; flex-wrap: wrap; gap: 6px 24px; align-items: end; justify-content: space-between; }
+header p { max-width: 46ch; margin: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* ---------- aperçu ---------- */
+#preview { position: sticky; top: 0; z-index: 2; align-self: start; padding-block: 10px; background: var(--background); }
+#stage { display: block; max-width: 100%; max-height: 46vh; margin: auto; border-radius: 14px; background: var(--ink); cursor: pointer; }
+#segments { display: flex; gap: 5px; margin: 8px auto 4px; }
+#segments button { flex: 1; min-height: 28px; padding: 10px 0; border: 0; border-radius: 0; background: none; }
+#segments i { display: block; height: 7px; overflow: hidden; border-radius: 9px; background: #1c063833; }
+#segments b { display: block; width: 0; height: 100%; background: var(--ink); }
+
+/* ---------- boutons ---------- */
+button { min-height: 44px; padding: 8px 18px; border: 2px solid var(--ink); border-radius: 99px; background: var(--paper); color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+button:hover { background: #fff; }
+button.primary, button[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+button.primary:hover { background: var(--accent); }
+.dot { display: inline-block; width: 14px; height: 14px; margin-right: -3px; border-radius: 50%; vertical-align: -2px; }
+
+/* ---------- réglages ---------- */
+form { display: grid; gap: 18px; }
+fieldset { display: grid; gap: 10px; margin: 0; padding: 18px; border: 0; border-radius: 18px; background: var(--paper); }
+fieldset[inert] { opacity: 0.5; }
+legend { float: left; padding: 0; font-size: 18px; }
+legend + * { clear: both; }
+ol { margin: 0; padding-left: 20px; }
+label { display: grid; gap: 3px; font-size: 14px; font-weight: 700; }
+input { width: 100%; min-height: 44px; padding: 9px 12px; border: 2px solid #1c063855; border-radius: 10px; background: #fff; color: inherit; font: 500 16px Onest, sans-serif; }
+input[type='file'] { padding: 7px; }
+summary { min-height: 44px; padding: 9px 0; font-weight: 700; cursor: pointer; }
+details div { display: grid; gap: 10px; }
+#drop { border: 3px dashed var(--ink); }
+#drop.over { background: var(--highlight); }
+.note, .notice { margin: 0; font-size: 14px; }
+.notice { padding: 10px 12px; border-radius: 10px; background: var(--background); }
+.notice p { margin: 0 0 8px; }
+#in-app { background: var(--highlight); }
+#result { display: grid; gap: 8px; justify-items: start; }
+video { width: 100%; border-radius: 12px; background: #000; }
+
+/* ---------- écrans : du plus petit au plus grand ---------- */
+
+/* Appareils tactiles seulement */
+@media not (pointer: coarse) {
+  .touch-only { display: none; }
+}
+
+/* Téléphone à la verticale : aperçu plus petit, boutons pleine largeur */
+@media (max-width: 599px) {
+  main { gap: 16px; }
+  #stage { max-height: 32svh; }
+  #preview { padding-block: 6px; }
+  #preview .row { gap: 6px; }
+  #preview .row button { flex: 1; padding-inline: 4px; font-size: 14px; white-space: nowrap; }
+  #record, #image, #save { width: 100%; }
+}
+
+/* Tablette à la verticale : les réglages passent sur deux colonnes */
+@media (min-width: 600px) and (max-width: 899px) and (orientation: portrait) {
+  form { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  #in-app, #drop { grid-column: 1 / -1; }
+  #personal { grid-row: span 2; }
+}
+
+/* Ordinateur, tablette à l'horizontale, téléphone couché : aperçu à gauche, réglages à droite */
+@media (min-width: 900px), (min-width: 560px) and (orientation: landscape) {
+  main { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  header { grid-column: 1 / -1; }
+  #preview { top: 8px; }
+  #stage { max-height: 66vh; }
+}
+
+/* Téléphone couché : très peu de hauteur */
+@media (orientation: landscape) and (max-height: 500px) {
+  main { gap: 14px; }
+  h1 { font-size: 26px; }
+  header p { display: none; }
+  #stage { max-height: calc(100svh - 120px); }
+  #preview .row button { flex: 1; padding-inline: 8px; }
+}
+
+/* Très grand écran */
+@media (min-width: 1800px) {
+  main { max-width: 1600px; }
+}

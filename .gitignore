@@ -1,0 +1,4 @@
+node_modules/
+.DS_Store
+# Ne jamais publier un vrai export LinkedIn
+*.xlsx
