@@ -1,7 +1,7 @@
 import { isTouch } from './device.js';
 
 /**
- * Permet de retrouver la page plus tard sur un ordinateur.
+ * Permet de retrouver la page plus tard.
  * Rend le texte à afficher sur le bouton.
  */
 export async function sendLink() {
