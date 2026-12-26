@@ -1,73 +1,72 @@
 import { yearOf } from '../models/dates.js';
-import { VideoRecorder } from '../services/VideoRecorder.js';
+import { SCENE_SECONDS } from '../views/animation.js';
+import { StageView } from '../views/StageView.js';
+import { exportVideo } from '../services/VideoExporter.js';
 import { saveFile } from '../services/saveFile.js';
-import { keepScreenOn } from '../services/device.js';
 
-/** Création de la vidéo et de l'image à publier. */
+/**
+ * Prépare la vidéo en arrière-plan dès qu'une personne a déposé son fichier,
+ * pour qu'elle n'ait plus qu'à la partager.
+ */
 export class ExportController {
-  #video = null;
+  #video = null; // la vidéo prête, ou null
+  #job = null; // la préparation en cours, ou null
 
-  constructor({ model, stage, view, player, music }) {
-    Object.assign(this, { model, stage, view, player, music });
-    this.recorder = new VideoRecorder();
-
-    view.onRecord(() => (this.recorder.isRecording ? this.#cancel('Enregistrement annulé.') : this.#record()));
-    view.onImage(() => this.#saveImage());
-    view.onSave(() => this.#video && saveFile(this.#video.blob, this.#fileName(this.#video.extension)));
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden && this.recorder.isRecording) {
-        this.#cancel('Enregistrement arrêté : la page n’était plus affichée. Relance-le en restant ici.');
-      }
-    });
+  constructor({ model, view, player }) {
+    Object.assign(this, { model, view, player });
+    view.onSaveVideo(() => this.#saveVideo());
+    view.onSaveImage(() => this.#saveImage());
+    model.addEventListener('change', () => this.reset());
   }
 
-  async #record() {
-    if (!VideoRecorder.supportedFormat()) {
-      this.view.showExportMessage('Ce navigateur ne sait pas créer la vidéo. Essaie avec Chrome ou Edge sur un ordinateur.');
-      return;
+  /** Nouvelles données : l'ancienne vidéo ne vaut plus rien. */
+  reset() {
+    this.#job?.abort();
+    this.#job = null;
+    this.#video = null;
+    this.view.showVideoIdle();
+    if (!this.model.isExample) this.#prepare(); // l'exemple attend qu'on le demande
+  }
+
+  async #saveVideo() {
+    if (!this.#video) await this.#prepare();
+    else await saveFile(this.#video, this.#fileName('mp4'));
+  }
+
+  async #prepare() {
+    const job = new AbortController();
+    this.#job = job;
+    this.view.showVideoProgress(0);
+    try {
+      const { stage, snapshot } = this.#createStage();
+      const video = await exportVideo({
+        canvas: stage.canvas,
+        drawAt: (time) => stage.render(time, snapshot),
+        duration: stage.duration(snapshot),
+        onProgress: (ratio) => this.#job === job && this.view.showVideoProgress(ratio),
+        signal: job.signal,
+      });
+      if (this.#job !== job) return;
+      this.#video = video;
+      this.view.showVideoReady();
+    } catch (error) {
+      if (this.#job !== job) return; // abandonnée : une autre a pris la suite
+      console.warn(error);
+      this.view.showVideoError();
     }
-    const { player, music, view } = this;
-    player.pause();
-    player.locked = true;
-    player.time = 0;
-    player.refresh();
-    player.onEnd = () => this.recorder.finish();
-    view.setRecording(true);
-    view.showExportMessage('Enregistrement en cours, reste sur cette page…');
-
-    const audio = music.createDestination();
-    const finished = this.recorder.start(this.stage.canvas, audio.stream);
-    music.play(player.duration, audio);
-    player.play(0);
-
-    const letScreenSleep = await keepScreenOn();
-    const video = await finished;
-    letScreenSleep();
-    player.onEnd = null;
-    player.locked = false;
-    music.stop();
-    view.setRecording(false);
-    player.play(0); // l'aperçu repart
-    if (!video) return;
-    if (this.#video) URL.revokeObjectURL(this.#video.url);
-    this.#video = { ...video, url: URL.createObjectURL(video.blob) };
-    view.showVideo(this.#video.url);
-    view.showExportMessage('Ta vidéo est prête.');
   }
 
-  #cancel(message) {
-    this.player.pause();
-    this.recorder.cancel();
-    this.view.showExportMessage(message);
-  }
-
+  /** L'image de la scène affichée, une fois ses animations finies. */
   #saveImage() {
-    if (this.recorder.isRecording) return;
-    this.player.showLastFrame();
-    this.stage.canvas.toBlob((blob) => {
-      this.player.play(0);
-      saveFile(blob, this.#fileName('png'));
-    });
+    const { stage, snapshot } = this.#createStage();
+    stage.render((this.player.sceneIndex + 0.8) * SCENE_SECONDS, snapshot);
+    stage.canvas.toBlob((blob) => saveFile(blob, this.#fileName('png')));
+  }
+
+  /** Une scène à part, pour ne pas déranger l'aperçu, avec une copie figée des données. */
+  #createStage() {
+    const { content, stats, portrait } = this.model;
+    return { stage: new StageView(document.createElement('canvas')), snapshot: { content, stats, portrait } };
   }
 
   #fileName(extension) {

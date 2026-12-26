@@ -9,13 +9,10 @@ export class PlayerController {
     Object.assign(this, { model, stage, view });
     this.time = 0;
     this.playing = false;
-    this.locked = false; // vrai pendant un enregistrement
-    this.onEnd = null; // si défini, remplace la lecture en boucle
 
-    view.onToggle(() => this.locked || (this.playing ? this.pause() : this.play()));
-    view.onSeek((index) => this.locked || this.seek(index * SCENE_SECONDS));
+    view.onToggle(() => (this.playing ? this.pause() : this.play()));
+    view.onSeek((index) => this.seek(index * SCENE_SECONDS));
     document.addEventListener('visibilitychange', () => {
-      if (this.locked) return;
       if (document.hidden) {
         this.#resumeOnReturn = this.playing;
         this.pause();
@@ -26,6 +23,11 @@ export class PlayerController {
   }
 
   get duration() { return this.stage.duration(this.model); }
+
+  /** Le numéro de la scène affichée, à partir de 0. */
+  get sceneIndex() {
+    return Math.min(this.stage.scenes(this.model).length - 1, Math.floor(this.time / SCENE_SECONDS));
+  }
 
   play(from = this.time) {
     this.time = from >= this.duration - 0.05 ? 0 : from;
@@ -55,12 +57,6 @@ export class PlayerController {
     this.refresh();
   }
 
-  showLastFrame() {
-    this.pause();
-    this.time = this.duration - 0.02;
-    this.refresh();
-  }
-
   refresh() {
     this.stage.render(Math.min(this.time, this.duration - 0.01), this.model);
     this.view.showProgress(this.time, this.stage.scenes(this.model).length);
@@ -70,13 +66,6 @@ export class PlayerController {
     if (!this.playing) return;
     this.time = seconds() - this.#startedAt;
     if (this.time >= this.duration) {
-      if (this.onEnd) {
-        this.time = this.duration;
-        this.refresh();
-        this.pause();
-        this.onEnd();
-        return;
-      }
       this.play(0);
       return;
     }

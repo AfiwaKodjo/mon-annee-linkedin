@@ -8,13 +8,3 @@ export const isPhone = () => isTouch() && Math.min(screen.width, screen.height) 
 
 /** Le navigateur intégré à l'appli LinkedIn bloque souvent les fichiers. */
 export const isLinkedInApp = () => /LinkedInApp/i.test(navigator.userAgent);
-
-/** Empêche l'écran de s'éteindre. Rend une fonction qui annule. */
-export async function keepScreenOn() {
-  try {
-    const lock = await navigator.wakeLock.request('screen');
-    return () => lock.release().catch(() => {});
-  } catch {
-    return () => {}; // pas disponible partout : ce n'est pas grave
-  }
-}

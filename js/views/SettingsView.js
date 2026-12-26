@@ -1,3 +1,5 @@
+import { isTouch } from '../services/device.js';
+
 /** La colonne de droite : fichier et export. */
 export class SettingsView {
   constructor(root) {
@@ -7,12 +9,10 @@ export class SettingsView {
     this.fileInput = root.querySelector('#file');
     this.fileMessage = root.querySelector('#file-message');
     this.exampleButton = root.querySelector('#example');
-    this.recordButton = root.querySelector('#record');
-    this.imageButton = root.querySelector('#image');
-    this.exportMessage = root.querySelector('#export-message');
-    this.result = root.querySelector('#result');
-    this.video = root.querySelector('#video');
-    this.saveButton = root.querySelector('#save');
+    this.videoMessage = root.querySelector('#video-message');
+    this.videoProgress = root.querySelector('#video-progress');
+    this.videoButton = root.querySelector('#save-video');
+    this.imageButton = root.querySelector('#save-image');
 
     root.addEventListener('submit', (event) => event.preventDefault());
   }
@@ -37,9 +37,8 @@ export class SettingsView {
   }
 
   onExample(handler) { this.exampleButton.addEventListener('click', handler); }
-  onRecord(handler) { this.recordButton.addEventListener('click', handler); }
-  onImage(handler) { this.imageButton.addEventListener('click', handler); }
-  onSave(handler) { this.saveButton.addEventListener('click', handler); }
+  onSaveVideo(handler) { this.videoButton.addEventListener('click', handler); }
+  onSaveImage(handler) { this.imageButton.addEventListener('click', handler); }
 
   /** Affiché seulement dans l'appli LinkedIn, avec un bouton pour copier l'adresse. */
   showInAppNotice() {
@@ -56,17 +55,24 @@ export class SettingsView {
   }
 
   showFileMessage(text) { this.fileMessage.textContent = text; }
-  showExportMessage(text) { this.exportMessage.textContent = text; }
 
-  /** Pendant l'enregistrement, on bloque ce qui changerait la vidéo. */
-  setRecording(recording) {
-    this.recordButton.textContent = recording ? 'Annuler' : 'Créer ma vidéo';
-    for (const block of this.root.querySelectorAll('[data-lock]')) block.inert = recording;
-    if (recording) this.result.hidden = true;
+  /* ---------- état de la vidéo ---------- */
+
+  showVideoIdle() { this.#showVideo('Regarde l’exemple, puis dépose ton fichier pour avoir la tienne.', 'Vidéo d’exemple'); }
+  showVideoReady() { this.#showVideo('Ta vidéo est prête.', isTouch() ? 'Partager ma vidéo' : 'Télécharger ma vidéo'); }
+  showVideoError() { this.#showVideo('Ce navigateur ne sait pas fabriquer la vidéo. Essaie avec Chrome, Edge ou Safari à jour, ou enregistre les images.', 'Réessayer'); }
+
+  showVideoProgress(ratio) {
+    this.#showVideo('Ta vidéo se prépare toute seule…', `${Math.floor(ratio * 100)}\u00a0%`);
+    this.videoButton.disabled = true;
+    this.videoProgress.hidden = false;
+    this.videoProgress.value = ratio;
   }
 
-  showVideo(url) {
-    this.video.src = url;
-    this.result.hidden = false;
+  #showVideo(message, label) {
+    if (this.videoMessage.textContent !== message) this.videoMessage.textContent = message;
+    this.videoButton.textContent = label;
+    this.videoButton.disabled = false;
+    this.videoProgress.hidden = true;
   }
 }

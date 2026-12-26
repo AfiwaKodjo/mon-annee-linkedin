@@ -12,7 +12,6 @@ export class SettingsController {
   }
 
   async #import(file) {
-    if (this.player.locked) return;
     this.view.showFileMessage('Lecture du fichier…');
     try {
       await this.model.importFile(file);

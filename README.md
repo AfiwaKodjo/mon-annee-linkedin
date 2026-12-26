@@ -41,8 +41,9 @@ js/views/             VUE : ce qu'on voit
 js/controllers/       CONTRÔLEUR : relie les actions au modèle et aux vues
   SettingsController.js fichier
   PlayerController.js   lecture automatique en boucle
-  ExportController.js   vidéo et image
-js/services/          musique, enregistrement vidéo, partage/téléchargement, appareil
+  ExportController.js   prépare la vidéo, partage l'image
+js/services/          fabrication de la vidéo, musique, partage/téléchargement, appareil
+js/vendor/            mp4-muxer (licence MIT), assemble le fichier .mp4
 tests/                tests du modèle
 ```
 
@@ -67,6 +68,6 @@ et émet `change` → `app.js` redessine les vues.
 - LinkedIn ne donne pas le titre des posts : ils sont nommés d'après les hashtags de leur lien.
 - LinkedIn liste 50 posts au maximum : au-delà, le nombre de posts affiché est un minimum.
 - LinkedIn ne propose l'export que sur son site pour ordinateur ; le fichier peut ensuite être choisi depuis un téléphone.
-- La création de vidéo marche mieux avec Chrome ou Edge sur ordinateur.
+- La vidéo est fabriquée avec WebCodecs (Chrome, Edge, Safari et Firefox récents). Sur les appareils qui ne savent pas encoder le son, elle est sans musique.
 
 Polices Unbounded et Onest, sous licence SIL Open Font License.

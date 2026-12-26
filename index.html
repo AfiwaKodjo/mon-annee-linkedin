@@ -28,7 +28,7 @@
         <button type="button">Copier le lien</button>
       </div>
 
-      <fieldset id="drop" data-lock>
+      <fieldset id="drop">
         <legend>Tes données</legend>
         <p class="notice touch-only"><strong>Sur téléphone ou tablette :</strong> LinkedIn donne ce fichier depuis son site sur ordinateur. Exporte-le là-bas, envoie-le-toi (mail, Drive…), puis choisis-le ici.</p>
         <ol>
@@ -43,16 +43,12 @@
       </fieldset>
 
       <fieldset>
-        <legend>Récupérer</legend>
-        <p class="note">La vidéo s’enregistre en direct : compte environ 35 secondes et reste sur cette page.</p>
+        <legend>Partager</legend>
+        <p class="note" id="video-message" role="status"></p>
+        <progress id="video-progress" max="1" value="0" aria-label="Préparation de la vidéo" hidden></progress>
         <div class="row">
-          <button type="button" class="primary" id="record">Créer ma vidéo</button>
-          <button type="button" id="image">Carte récap (image)</button>
-        </div>
-        <p class="note" id="export-message" role="status"></p>
-        <div id="result" hidden>
-          <video id="video" controls playsinline></video>
-          <button type="button" class="primary" id="save">Enregistrer la vidéo</button>
+          <button type="button" class="primary" id="save-video">Ma vidéo</button>
+          <button type="button" id="save-image">L’image affichée</button>
         </div>
       </fieldset>
     </form>
