@@ -24,32 +24,36 @@ Sous Windows, si `python3` n'est pas reconnu : `python -m http.server 8000`, ou 
 ```
 index.html            structure de la page
 css/style.css         apparence de la page
-js/app.js             crée et relie tout
+img/apercu.jpg        image affichée quand le lien est partagé
+js/app.js             crée et relie tout, choisit l'écran à montrer
 js/models/            MODÈLE : les données, sans toucher à la page
   XlsxReader.js         ouvre le fichier Excel
   LinkedInStats.js      calcule les statistiques
   genre.js              choisit le « genre de l'année »
+  dates.js              dates, nombres, année racontée
   WrappedModel.js       état de l'application, prévient quand il change
-  example.js            exemple affiché à l'arrivée
 js/views/             VUE : ce qu'on voit
+  WelcomeView.js        accueil : dépôt du fichier et guide
+  ShareView.js          panneau de partage
+  PlayerView.js         aperçu et barre de progression
   StageView.js          dessine l'animation à un instant donné
   scenes/               une scène de la vidéo = un fichier
+  scenes/teaser.js      bande-annonce mystère de l'accueil
   Pen.js                outils de dessin (texte, formes)
-  palettes.js           couleurs
-  PlayerView.js         aperçu et barre de progression
-  SettingsView.js       colonne de réglages
+  palettes.js           couleurs de la vidéo
 js/controllers/       CONTRÔLEUR : relie les actions au modèle et aux vues
-  SettingsController.js fichier
+  WelcomeController.js  fichier déposé, envoi du lien
   PlayerController.js   lecture automatique en boucle
   ExportController.js   prépare la vidéo, partage l'image
-js/services/          fabrication de la vidéo, musique, partage/téléchargement, appareil
+js/services/          fabrication de la vidéo, musique, partage, appareil
 js/vendor/            mp4-muxer (licence MIT), assemble le fichier .mp4
 tests/                tests du modèle
 ```
 
-Exemple de parcours quand quelqu'un dépose son fichier :
-`SettingsView` reçoit le fichier → `SettingsController` le donne au modèle → `WrappedModel` calcule
-et émet `change` → `app.js` redessine les vues.
+Deux écrans : `welcome` (bande-annonce sans chiffres) tant que la personne n'a rien déposé, puis `story`.
+
+Quand quelqu'un dépose son fichier : `WelcomeView` le reçoit → `WelcomeController` le donne au modèle →
+`WrappedModel` calcule et émet `change` → `app.js` change d'écran et `ExportController` prépare la vidéo.
 
 ## Où modifier quoi
 
@@ -60,7 +64,7 @@ et émet `change` → `app.js` redessine les vues.
 | ajouter une scène | un fichier dans `js/views/scenes/`, puis `scenes/index.js` |
 | changer l'ordre des scènes | `js/views/scenes/index.js` |
 | ajouter un genre | `js/models/genre.js` |
-| changer l'exemple et son message de fin | `js/models/example.js` |
+| changer la bande-annonce de l'accueil | `js/views/scenes/teaser.js` |
 | réparer la lecture si LinkedIn change son fichier | `js/models/LinkedInStats.js` |
 
 ## Limites connues

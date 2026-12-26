@@ -1,6 +1,6 @@
 import { Pen } from './Pen.js';
 import { COLORS } from './palettes.js';
-import { SCENES } from './scenes/index.js';
+import { SCENES, TEASER_SCENES } from './scenes/index.js';
 import { LAST_SCENE_EXTRA, SCENE_SECONDS, clamp, easeOut, progress } from './animation.js';
 
 const SIZES = {
@@ -21,8 +21,9 @@ export class StageView {
     this.pen.forgetSizes();
   }
 
-  /** Les scènes à montrer : celles qui n'ont pas de données sont sautées. */
+  /** Sans fichier : la bande-annonce. Avec : les scènes qui ont des données. */
   scenes(model) {
+    if (!model.content) return TEASER_SCENES;
     return SCENES.filter((scene) => scene.isAvailable(model.content));
   }
 

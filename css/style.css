@@ -18,78 +18,83 @@
 * { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
 body { margin: 0; overflow-x: clip; background: var(--background); color: var(--on-background); font: 500 16px/1.5 Onest, system-ui, sans-serif; }
-h1, legend { font-family: Unbounded, Onest, sans-serif; font-weight: 900; line-height: 1.1; }
-h1 { margin: 0; font-size: clamp(28px, 4.6vw, 46px); }
+h1, h2 { font-family: Unbounded, Onest, sans-serif; font-weight: 900; line-height: 1.1; }
+h1, h2 { margin: 0; }
+h1 { font-size: clamp(32px, 4.8vw, 64px); }
+h2 { font-size: 18px; }
 a { color: var(--accent); font-weight: 700; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 7px var(--highlight); }
 
-/* ---------- mise en page ---------- */
-main { display: grid; gap: 28px; max-width: 1240px; margin: auto; padding: max(22px, env(safe-area-inset-top)) max(16px, 3vw, env(safe-area-inset-right)) max(60px, env(safe-area-inset-bottom)) max(16px, 3vw, env(safe-area-inset-left)); }
-header { display: flex; flex-wrap: wrap; gap: 6px 24px; align-items: end; justify-content: space-between; }
-header p { max-width: 46ch; margin: 0; }
-.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+/* ---------- mise en page (téléphone d'abord) ---------- */
+main {
+  display: grid;
+  gap: 16px;
+  max-width: 1240px;
+  margin: auto;
+  padding: max(20px, env(safe-area-inset-top)) max(16px, 4vw, env(safe-area-inset-right)) max(40px, env(safe-area-inset-bottom)) max(16px, 4vw, env(safe-area-inset-left));
+}
+header p { max-width: 42ch; margin: 10px 0 0; }
+.card { display: grid; gap: 10px; align-content: start; padding: 16px; border-radius: 20px; background: var(--paper); color: var(--ink); }
+.card p, .card ol { margin: 0; }
+.card ol { padding-left: 20px; }
+.note, .notice { font-size: 14px; }
+.notice { padding: 12px; border-radius: 12px; background: var(--hover); }
+.notice p { margin: 0 0 10px; }
+.alert { background: var(--highlight); }
+
+/* Un écran à la fois */
+main[data-screen='welcome'] .on-story,
+main[data-screen='story'] .on-welcome { display: none; }
 
 /* ---------- aperçu ---------- */
-#preview { position: sticky; top: 0; z-index: 2; align-self: start; padding-block: 10px; background: var(--background); }
-#stage { display: block; max-width: 100%; max-height: 46vh; margin: auto; border: 4px solid var(--on-background); border-radius: 16px; background: var(--ink); cursor: pointer; }
-#segments { display: flex; gap: 5px; margin: 8px auto 4px; }
+#stage { display: block; max-width: 100%; max-height: 34svh; margin: auto; border: 4px solid var(--on-background); border-radius: 16px; background: var(--ink); cursor: pointer; }
+main[data-screen='story'] #stage { max-height: 62svh; }
+#segments { display: flex; gap: 5px; margin-top: 4px; }
 #segments button { flex: 1; min-height: 28px; padding: 10px 0; border: 0; border-radius: 0; background: none; }
 #segments i { display: block; height: 7px; overflow: hidden; border-radius: 9px; background: #ffffff55; }
 #segments b { display: block; width: 0; height: 100%; background: var(--on-background); }
 
 /* ---------- boutons ---------- */
-button { min-height: 44px; padding: 8px 18px; border: 2px solid var(--line); border-radius: 99px; background: var(--paper); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
+button { min-height: 48px; padding: 8px 18px; border: 2px solid var(--line); border-radius: 99px; background: var(--paper); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
 button:hover { background: var(--hover); }
-button.primary { border-color: var(--ink); background: var(--ink); color: var(--paper); }
 button:disabled { opacity: 0.6; cursor: progress; }
-progress { width: 100%; height: 10px; accent-color: var(--accent); }
+button.primary { border-color: var(--ink); background: var(--ink); color: var(--paper); }
 button.primary:hover { background: #004182; }
+button.link { border-color: transparent; background: none; color: var(--accent); }
+progress { width: 100%; height: 10px; accent-color: var(--accent); }
 
-/* ---------- réglages ---------- */
-form { display: grid; gap: 18px; }
-fieldset { display: grid; gap: 10px; margin: 0; padding: 18px; border: 0; border-radius: 18px; background: var(--paper); color: var(--ink); }
-legend { float: left; padding: 0; font-size: 18px; }
-legend + * { clear: both; }
-ol { margin: 0; padding-left: 20px; }
-label { display: grid; gap: 3px; font-size: 14px; font-weight: 700; }
-input { width: 100%; min-height: 44px; padding: 9px 12px; border: 2px solid var(--line); border-radius: 10px; background: var(--paper); color: inherit; font: 500 16px Onest, sans-serif; }
-input[type='file'] { padding: 7px; }
-#drop { border: 2px dashed var(--accent); }
-#drop.over { background: var(--hover); }
-.note, .notice { margin: 0; font-size: 14px; }
-.notice { padding: 10px 12px; border-radius: 10px; background: var(--hover); }
-.notice p { margin: 0 0 8px; }
-#in-app { background: var(--highlight); color: var(--ink); }
+/* Le bouton de dépôt : tout le bloc est cliquable, le vrai champ est invisible par-dessus */
+#drop { position: relative; display: block; padding: 18px 12px; border-radius: 14px; background: var(--ink); color: var(--paper); font-size: 20px; font-weight: 700; text-align: center; }
+#drop small { display: block; font-size: 14px; font-weight: 500; }
+#drop input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+#drop:hover, #drop.over { background: #004182; }
+#drop:focus-within { outline: 3px solid var(--highlight); outline-offset: 3px; }
 
-/* ---------- écrans : du plus petit au plus grand ---------- */
+/* ---------- selon l'appareil ---------- */
 
 /* Appareils tactiles seulement */
 @media not (pointer: coarse) {
   .touch-only { display: none; }
 }
 
-/* Téléphone à la verticale : aperçu plus petit, boutons pleine largeur */
-@media (max-width: 599px) {
-  main { gap: 16px; }
-  #stage { max-height: 32svh; }
-  #preview { padding-block: 6px; }
-  #save-video, #save-image { width: 100%; }
-}
-
-/* Ordinateur, tablette à l'horizontale, téléphone couché : aperçu à gauche, réglages à droite */
+/* Ordinateur, tablette et téléphone couchés : deux colonnes */
 @media (min-width: 900px), (min-width: 560px) and (orientation: landscape) {
-  main { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
-  header { grid-column: 1 / -1; }
-  #preview { top: 8px; }
-  #stage { max-height: 66vh; }
+  main { min-height: 100svh; column-gap: 4vw; align-content: center; }
+  main[data-screen='welcome'] {
+    grid-template: 'title preview' auto 'card preview' auto / minmax(0, 1fr) minmax(0, 1.15fr);
+  }
+  main[data-screen='story'] { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); align-items: center; }
+  header { grid-area: title; align-self: end; }
+  #welcome { grid-area: card; max-width: 480px; }
+  main[data-screen='welcome'] #preview { grid-area: preview; align-self: center; }
+  #stage, main[data-screen='story'] #stage { max-height: 76svh; }
 }
 
 /* Téléphone couché : très peu de hauteur */
 @media (orientation: landscape) and (max-height: 500px) {
-  main { gap: 14px; }
-  h1 { font-size: 26px; }
-  header p { display: none; }
-  #stage { max-height: calc(100svh - 120px); }
+  main { align-content: start; }
+  main[data-screen='welcome'] #preview { align-self: start; position: sticky; top: 12px; }
+  h1 { font-size: 28px; }
 }
 
 /* Très grand écran */

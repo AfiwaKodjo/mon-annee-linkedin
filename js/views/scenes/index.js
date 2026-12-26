@@ -16,4 +16,6 @@ import { numbers } from './numbers.js';
 import { genre } from './genre.js';
 import { recap } from './recap.js';
 
+export { TEASER_SCENES } from './teaser.js';
+
 export const SCENES = [intro, impressions, topPosts, bestMonth, hashtag, places, numbers, genre, recap];

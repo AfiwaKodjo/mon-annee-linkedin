@@ -12,3 +12,18 @@ export function longDate(iso, withYear = false) {
 
 /** 36109 → « 36 109 » avec des espaces insécables */
 export const formatNumber = (number) => Math.round(number).toLocaleString('fr-FR').replace(/\s/g, '\u00a0');
+
+/**
+ * L'année racontée : celle du milieu de la période.
+ * Un export du 5 janvier 2027 parle donc bien de 2026.
+ */
+export function wrappedYear(from, to) {
+  const middle = (Date.parse(from) + Date.parse(to)) / 2;
+  return String(new Date(middle).getUTCFullYear());
+}
+
+/** L'année que raconterait un export fait aujourd'hui. */
+export function currentWrappedYear(today = new Date()) {
+  const oneYearAgo = new Date(today.getTime() - 364 * 86400000);
+  return wrappedYear(oneYearAgo.toISOString(), today.toISOString());
+}

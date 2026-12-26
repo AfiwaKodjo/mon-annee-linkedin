@@ -26,7 +26,7 @@ export const topPosts = {
       const barWidth = (width - 2 * margin) * (1 - i * (portrait ? 0.03 : 0.095));
       const labelX = x + h * (portrait ? 0.9 : 1.2);
       const labelWidth = barWidth - h * (portrait ? 0.95 : 1.25) - (portrait ? width * 0.2 : h * 1.75) - h * 0.35;
-      const otherYear = yearOf(post.date) !== yearOf(stats.to);
+      const otherYear = yearOf(post.date) !== stats.year;
 
       pen.rect(barColors[i], x, y, barWidth + (i ? 0 : unit * 0.02 * pulse(time)), h, h * 0.2);
       pen.line(i + 1, x + h * 0.3, y + h * 0.54, h * 0.58, colors.ink);

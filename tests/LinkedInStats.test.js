@@ -1,6 +1,7 @@
 // Lancer avec : npm test
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { currentWrappedYear, wrappedYear } from '../js/models/dates.js';
 import { analyseStats, postLabel } from '../js/models/LinkedInStats.js';
 
 const link = (slug, id) => `https://www.linkedin.com/posts/jane-doe_${slug}-share-${id}-abcd`;
@@ -54,4 +55,11 @@ test('refuse un fichier qui ne vient pas de LinkedIn', () => {
 test('nomme un post d’après son lien', () => {
   assert.equal(postLabel(link('java-spring', 1)), '#java #spring');
   assert.equal(postLabel(link('je-vous-partage-un-petit-tips', 1)), 'Je vous partage un…');
+});
+
+test('raconte la bonne année, même en janvier', () => {
+  assert.equal(wrappedYear('2025-12-27', '2026-12-26'), '2026');
+  assert.equal(wrappedYear('2026-01-15', '2027-01-14'), '2026');
+  assert.equal(currentWrappedYear(new Date('2026-12-26')), '2026');
+  assert.equal(currentWrappedYear(new Date('2027-01-20')), '2026');
 });

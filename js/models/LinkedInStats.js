@@ -6,7 +6,7 @@
  *
  * Aucun accès à la page ici : ce fichier se teste tout seul (voir tests/).
  */
-import { WEEKDAYS } from './dates.js';
+import { WEEKDAYS, wrappedYear } from './dates.js';
 import { chooseGenre } from './genre.js';
 
 const MAX_LISTED_POSTS = 50; // LinkedIn ne liste pas plus de 50 posts
@@ -28,6 +28,7 @@ export function analyseStats(sheets, fileName = '') {
   const stats = {
     from,
     to,
+    year: wrappedYear(from, to),
     impressions,
     reach: readReach(sheets),
     interactions: sum(daily, 'interactions'),

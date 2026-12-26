@@ -2,30 +2,37 @@
 import { WrappedModel } from './models/WrappedModel.js';
 import { StageView } from './views/StageView.js';
 import { PlayerView } from './views/PlayerView.js';
-import { SettingsView } from './views/SettingsView.js';
+import { WelcomeView } from './views/WelcomeView.js';
+import { ShareView } from './views/ShareView.js';
 import { PlayerController } from './controllers/PlayerController.js';
-import { SettingsController } from './controllers/SettingsController.js';
+import { WelcomeController } from './controllers/WelcomeController.js';
 import { ExportController } from './controllers/ExportController.js';
 import { isLinkedInApp, isPhone } from './services/device.js';
 
+const page = document.querySelector('main');
 const model = new WrappedModel({ portrait: isPhone() }); // le format vertical remplit mieux un téléphone
 const stage = new StageView(document.querySelector('#stage'));
-const playerView = new PlayerView(document.querySelector('#preview'));
-const settingsView = new SettingsView(document.querySelector('#settings'));
+const welcomeView = new WelcomeView(page);
+const shareView = new ShareView(document.querySelector('#share'));
 
-const player = new PlayerController({ model, stage, view: playerView });
-new SettingsController({ model, view: settingsView, player });
-const exporter = new ExportController({ model, view: settingsView, player });
+const player = new PlayerController({ model, stage, view: new PlayerView(document.querySelector('#preview')) });
+new WelcomeController({ model, view: welcomeView, player });
+const exporter = new ExportController({ model, view: shareView, player });
 
-// Le modèle change → on redessine
+/** Deux écrans : « welcome » (bande-annonce et dépôt du fichier) ou « story » (l'année et le partage). */
+function showScreen() {
+  page.dataset.screen = model.hasStats ? 'story' : 'welcome';
+  if (model.hasStats) shareView.showName(model.content.firstName);
+}
+
 model.addEventListener('change', () => {
-  settingsView.render(model);
+  showScreen();
   player.refresh();
 });
 
-if (isLinkedInApp()) settingsView.showInAppNotice();
-settingsView.render(model);
+if (isLinkedInApp()) welcomeView.showInAppNotice();
+showScreen();
 await stage.loadFonts().catch(() => {}); // sans les polices, on affiche quand même
 exporter.reset(); // si un fichier avait déjà été déposé, sa vidéo se prépare
-if (matchMedia('(prefers-reduced-motion: reduce)').matches) player.showScene('intro');
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) player.showScene(model.hasStats ? 'intro' : 'teaser-impressions');
 else player.play(0);

@@ -1,27 +1,16 @@
-import { bounce, easeOut, progress, pulse } from '../animation.js';
-import { longDate, yearOf } from '../../models/dates.js';
+import { easeOut, progress } from '../animation.js';
+import { longDate } from '../../models/dates.js';
+import { drawSun } from './backgrounds.js';
 
 export const intro = {
   id: 'intro',
   isAvailable: () => true,
 
-  draw({ pen, time, content, stats, colors, width, height, unit, margin, portrait }) {
-    const year = yearOf(stats.to);
+  draw(frame) {
+    const { pen, time, content, stats, colors, width, height, unit, margin, portrait } = frame;
     const sun = portrait ? { x: width * 0.5, y: height * 0.3 } : { x: width * 0.72, y: height * 0.5 };
 
-    // Le soleil avec l'année
-    pen.rect(colors.main, 0, 0, width, height);
-    pen.burst(colors.warm, sun.x, sun.y, width * 1.3 * easeOut(progress(time, 0, 0.9)), 14, time * 0.25);
-    pen.circle(colors.accent, sun.x, sun.y, unit * (portrait ? 0.27 : 0.36) * bounce(progress(time, 0.1, 0.7)) * (1 + 0.035 * pulse(time)));
-
-    const zoom = bounce(progress(time, 0.25, 0.6));
-    pen.isolated(() => {
-      const box = unit * (portrait ? 0.46 : 0.62);
-      pen.ctx.translate(sun.x, sun.y);
-      pen.ctx.rotate(-0.12 + 0.04 * Math.sin(time * 2));
-      pen.ctx.scale(zoom, zoom);
-      pen.text(year, -box / 2, -box / 2, box, box, unit * 0.2, colors.deep, { align: 'center', valign: 0.5 });
-    });
+    drawSun(frame, { year: stats.year, ...sun });
 
     // Le panneau du titre
     const panel = portrait

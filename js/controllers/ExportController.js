@@ -1,4 +1,3 @@
-import { yearOf } from '../models/dates.js';
 import { SCENE_SECONDS } from '../views/animation.js';
 import { StageView } from '../views/StageView.js';
 import { exportVideo } from '../services/VideoExporter.js';
@@ -16,6 +15,10 @@ export class ExportController {
     Object.assign(this, { model, view, player });
     view.onSaveVideo(() => this.#saveVideo());
     view.onSaveImage(() => this.#saveImage());
+    view.onRestart(() => {
+      model.clear();
+      player.play(0);
+    });
     model.addEventListener('change', () => this.reset());
   }
 
@@ -24,8 +27,7 @@ export class ExportController {
     this.#job?.abort();
     this.#job = null;
     this.#video = null;
-    this.view.showVideoIdle();
-    if (!this.model.isExample) this.#prepare(); // l'exemple attend qu'on le demande
+    if (this.model.hasStats) this.#prepare();
   }
 
   async #saveVideo() {
@@ -36,23 +38,23 @@ export class ExportController {
   async #prepare() {
     const job = new AbortController();
     this.#job = job;
-    this.view.showVideoProgress(0);
+    this.view.showProgress(0);
     try {
       const { stage, snapshot } = this.#createStage();
       const video = await exportVideo({
         canvas: stage.canvas,
         drawAt: (time) => stage.render(time, snapshot),
         duration: stage.duration(snapshot),
-        onProgress: (ratio) => this.#job === job && this.view.showVideoProgress(ratio),
+        onProgress: (ratio) => this.#job === job && this.view.showProgress(ratio),
         signal: job.signal,
       });
       if (this.#job !== job) return;
       this.#video = video;
-      this.view.showVideoReady();
+      this.view.showReady();
     } catch (error) {
       if (this.#job !== job) return; // abandonnée : une autre a pris la suite
       console.warn(error);
-      this.view.showVideoError();
+      this.view.showError();
     }
   }
 
@@ -70,6 +72,6 @@ export class ExportController {
   }
 
   #fileName(extension) {
-    return `mon-annee-linkedin-${yearOf(this.model.stats.to)}.${extension}`;
+    return `mon-annee-linkedin-${this.model.stats.year}.${extension}`;
   }
 }
