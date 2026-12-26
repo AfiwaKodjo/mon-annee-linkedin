@@ -15,7 +15,7 @@ export const recap = {
   },
 };
 
-function drawGoal({ pen, time, content, stats, colors, photo, width, height, unit, margin: sceneMargin, portrait }) {
+function drawGoal({ pen, time, content, stats, colors, width, height, unit, margin: sceneMargin, portrait }) {
   const { ctx } = pen;
   const margin = sceneMargin * 0.8;
   const area = portrait
@@ -28,11 +28,10 @@ function drawGoal({ pen, time, content, stats, colors, photo, width, height, uni
     ctx.beginPath();
     ctx.rect(area.x, 0, area.width, area.height);
     ctx.clip();
-    pen.flower(colors.main, width - unit * 0.02, unit * (portrait ? 0.08 : 0.1), unit * (photo ? 0.3 : 0.24) * bounce(progress(time, 0.2, 0.7)), 9, time * 0.3);
+    pen.flower(colors.main, width - unit * 0.02, unit * (portrait ? 0.08 : 0.1), unit * 0.24 * bounce(progress(time, 0.2, 0.7)), 9, time * 0.3);
   });
-  pen.photo(photo, width - unit * 0.17, unit * 0.17, unit * 0.13 * bounce(progress(time, 0.35, 0.6)), colors.ink);
 
-  // Sans objectif renseigné, on termine par un merci
+  // L'exemple a un objectif (voir example.js) ; sinon on termine par un merci
   const goal = content.goal
     ? { intro: content.goalIntro, title: content.goal, detail: content.goalDetail }
     : { intro: 'Merci à vous', title: `On continue en ${Number(yearOf(stats.to)) + 1}`, detail: '' };

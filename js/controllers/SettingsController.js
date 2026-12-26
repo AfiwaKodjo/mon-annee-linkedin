@@ -1,4 +1,4 @@
-/** Fichier LinkedIn, style et textes : transmet les actions au modèle. */
+/** Fichier LinkedIn et style : transmet les actions au modèle. */
 export class SettingsController {
   constructor({ model, view, player }) {
     Object.assign(this, { model, view, player });
@@ -11,11 +11,6 @@ export class SettingsController {
     });
     view.onPalette((palette) => model.setPalette(palette));
     view.onFormat((portrait) => model.setPortrait(portrait));
-    view.onPhoto((file) => this.#setPhoto(file));
-    view.onText((field, value) => {
-      model.setText(field, value);
-      player.showScene(field.startsWith('topLabels') ? 'topPosts' : 'recap');
-    });
   }
 
   async #import(file) {
@@ -29,14 +24,6 @@ export class SettingsController {
     } catch (error) {
       console.warn(error);
       this.view.showFileMessage('Je n’arrive pas à lire ce fichier. Il faut le .xlsx exporté depuis tes statistiques LinkedIn, période de 365 jours.');
-    }
-  }
-
-  async #setPhoto(file) {
-    try {
-      this.model.setPhoto(file ? await createImageBitmap(file) : null);
-    } catch {
-      this.view.showFileMessage('Cette photo ne s’ouvre pas. Essaie un JPG ou un PNG.');
     }
   }
 }

@@ -54,21 +54,6 @@ export class Pen {
     this.ctx.fill();
   }
 
-  /** Photo ronde avec un contour */
-  photo(image, x, y, radius, ringColor) {
-    if (!image || radius <= 0) return;
-    this.circle(ringColor, x, y, radius * 1.08);
-    this.isolated(() => {
-      this.ctx.beginPath();
-      this.ctx.arc(x, y, radius, 0, 2 * Math.PI);
-      this.ctx.clip();
-      const scale = Math.max((2 * radius) / image.width, (2 * radius) / image.height);
-      const width = image.width * scale;
-      const height = image.height * scale;
-      this.ctx.drawImage(image, x - width / 2, y - height / 2, width, height);
-    });
-  }
-
   /** Dessine sans que les rotations, zooms ou découpes débordent sur la suite. */
   isolated(draw) {
     this.ctx.save();

@@ -39,7 +39,7 @@ js/views/             VUE : ce qu'on voit
   PlayerView.js         boutons sous l'aperçu
   SettingsView.js       colonne de réglages
 js/controllers/       CONTRÔLEUR : relie les actions au modèle et aux vues
-  SettingsController.js fichier, style, textes
+  SettingsController.js fichier, style
   PlayerController.js   lecture, pause, son
   ExportController.js   vidéo et image
 js/services/          musique, enregistrement vidéo, partage/téléchargement, appareil
@@ -58,12 +58,12 @@ et émet `change` → `app.js` redessine les vues.
 | ajouter une scène | un fichier dans `js/views/scenes/`, puis `scenes/index.js` |
 | changer l'ordre des scènes | `js/views/scenes/index.js` |
 | ajouter un genre | `js/models/genre.js` |
-| changer l'exemple | `js/models/example.js` |
+| changer l'exemple et son message de fin | `js/models/example.js` |
 | réparer la lecture si LinkedIn change son fichier | `js/models/LinkedInStats.js` |
 
 ## Limites connues
 
-- LinkedIn ne donne pas le titre des posts : ils sont nommés d'après leur lien, et modifiables dans la page.
+- LinkedIn ne donne pas le titre des posts : ils sont nommés d'après les hashtags de leur lien.
 - LinkedIn liste 50 posts au maximum : au-delà, le nombre de posts affiché est un minimum.
 - LinkedIn ne propose l'export que sur son site pour ordinateur ; le fichier peut ensuite être choisi depuis un téléphone.
 - La création de vidéo marche mieux avec Chrome ou Edge sur ordinateur.

@@ -13,9 +13,8 @@ export class WrappedModel extends EventTarget {
   constructor({ portrait = false } = {}) {
     super();
     this.content = EXAMPLE;
-    this.palette = 'flashy';
+    this.palette = 'linkedin';
     this.portrait = portrait;
-    this.photo = null; // jamais enregistrée
     this.#restore();
   }
 
@@ -29,9 +28,6 @@ export class WrappedModel extends EventTarget {
       stats,
       firstName,
       topLabels: stats.top.map((post) => post.label),
-      goalIntro: 'Prochain titre',
-      goal: '',
-      goalDetail: '',
       link: profile,
     };
     this.#changed();
@@ -42,20 +38,8 @@ export class WrappedModel extends EventTarget {
     this.#changed();
   }
 
-  /** field : « goal », « firstName »... ou « topLabels.0 » à « topLabels.4 » */
-  setText(field, value) {
-    const [name, index] = field.split('.');
-    if (index === undefined) {
-      this.content = { ...this.content, [name]: value };
-    } else {
-      this.content = { ...this.content, topLabels: this.content.topLabels.with(Number(index), value) };
-    }
-    this.#changed();
-  }
-
   setPalette(palette) { this.palette = palette; this.#changed(); }
   setPortrait(portrait) { this.portrait = portrait; this.#changed(); }
-  setPhoto(photo) { this.photo = photo; this.#changed(); }
 
   #changed() {
     this.#save();

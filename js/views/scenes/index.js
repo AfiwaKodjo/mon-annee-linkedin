@@ -4,7 +4,7 @@
  * Pour en ajouter une : crée un fichier ici, puis ajoute-la à la liste.
  *
  * frame contient : pen, time (secondes depuis le début de la scène), content, stats,
- * colors, photo, width, height, unit (1080), margin, portrait.
+ * colors, width, height, unit (1080), margin, portrait.
  */
 import { intro } from './intro.js';
 import { impressions } from './impressions.js';
