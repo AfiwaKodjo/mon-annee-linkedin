@@ -1,6 +1,4 @@
-import { PALETTES } from './palettes.js';
-
-/** La colonne de réglages : fichier, style, export. */
+/** La colonne de droite : fichier et export. */
 export class SettingsView {
   constructor(root) {
     this.root = root;
@@ -9,9 +7,6 @@ export class SettingsView {
     this.fileInput = root.querySelector('#file');
     this.fileMessage = root.querySelector('#file-message');
     this.exampleButton = root.querySelector('#example');
-    this.palettes = root.querySelector('#palettes');
-    this.landscapeButton = root.querySelector('#landscape');
-    this.portraitButton = root.querySelector('#portrait');
     this.recordButton = root.querySelector('#record');
     this.imageButton = root.querySelector('#image');
     this.exportMessage = root.querySelector('#export-message');
@@ -19,18 +14,11 @@ export class SettingsView {
     this.video = root.querySelector('#video');
     this.saveButton = root.querySelector('#save');
 
-    this.palettes.innerHTML = Object.entries(PALETTES).map(([id, palette]) => `
-      <button type="button" data-palette="${id}">${palette.label}
-        ${['main', 'accent', 'warm', 'deep'].map((name) => `<span class="dot" style="background:${palette[name]}"></span>`).join('')}
-      </button>`).join('');
     root.addEventListener('submit', (event) => event.preventDefault());
   }
 
-  /** Met les boutons en accord avec le modèle. */
+  /** Met la page en accord avec le modèle. */
   render(model) {
-    for (const button of this.palettes.children) button.ariaPressed = String(button.dataset.palette === model.palette);
-    this.landscapeButton.ariaPressed = String(!model.portrait);
-    this.portraitButton.ariaPressed = String(model.portrait);
     this.exampleButton.hidden = model.isExample;
   }
 
@@ -52,18 +40,6 @@ export class SettingsView {
   onRecord(handler) { this.recordButton.addEventListener('click', handler); }
   onImage(handler) { this.imageButton.addEventListener('click', handler); }
   onSave(handler) { this.saveButton.addEventListener('click', handler); }
-
-  onPalette(handler) {
-    this.palettes.addEventListener('click', (event) => {
-      const button = event.target.closest('button');
-      if (button) handler(button.dataset.palette);
-    });
-  }
-
-  onFormat(handler) {
-    this.landscapeButton.addEventListener('click', () => handler(false));
-    this.portraitButton.addEventListener('click', () => handler(true));
-  }
 
   /** Affiché seulement dans l'appli LinkedIn, avec un bouton pour copier l'adresse. */
   showInAppNotice() {

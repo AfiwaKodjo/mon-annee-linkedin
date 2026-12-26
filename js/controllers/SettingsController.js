@@ -1,4 +1,4 @@
-/** Fichier LinkedIn et style : transmet les actions au modèle. */
+/** Fichier LinkedIn : transmet les actions au modèle. */
 export class SettingsController {
   constructor({ model, view, player }) {
     Object.assign(this, { model, view, player });
@@ -9,8 +9,6 @@ export class SettingsController {
       view.showFileMessage('');
       player.play(0);
     });
-    view.onPalette((palette) => model.setPalette(palette));
-    view.onFormat((portrait) => model.setPortrait(portrait));
   }
 
   async #import(file) {

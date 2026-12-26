@@ -1,5 +1,5 @@
 import { Pen } from './Pen.js';
-import { PALETTES } from './palettes.js';
+import { COLORS } from './palettes.js';
 import { SCENES } from './scenes/index.js';
 import { LAST_SCENE_EXTRA, SCENE_SECONDS, clamp, easeOut, progress } from './animation.js';
 
@@ -44,7 +44,7 @@ export class StageView {
       pen: this.pen,
       content: model.content,
       stats: model.stats,
-      colors: PALETTES[model.palette] || PALETTES.linkedin,
+      colors: COLORS,
       portrait: model.portrait,
       width,
       height,

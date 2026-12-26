@@ -5,7 +5,7 @@ import { EXAMPLE } from './example.js';
 const STORAGE_KEY = 'mon-annee-linkedin';
 
 /**
- * L'état de l'application : les statistiques, les textes et les réglages.
+ * L'état de l'application : les statistiques, les textes et le format.
  * Il ne connaît ni la page ni le canvas. À chaque changement il émet
  * l'événement « change », et ce sont les contrôleurs qui réagissent.
  */
@@ -13,8 +13,7 @@ export class WrappedModel extends EventTarget {
   constructor({ portrait = false } = {}) {
     super();
     this.content = EXAMPLE;
-    this.palette = 'linkedin';
-    this.portrait = portrait;
+    this.portrait = portrait; // choisi selon l'appareil, voir app.js
     this.#restore();
   }
 
@@ -38,9 +37,6 @@ export class WrappedModel extends EventTarget {
     this.#changed();
   }
 
-  setPalette(palette) { this.palette = palette; this.#changed(); }
-  setPortrait(portrait) { this.portrait = portrait; this.#changed(); }
-
   #changed() {
     this.#save();
     this.dispatchEvent(new Event('change'));
@@ -49,9 +45,8 @@ export class WrappedModel extends EventTarget {
   /* Le stockage du navigateur peut être bloqué : dans ce cas on continue sans. */
   #save() {
     try {
-      const { palette, portrait } = this;
       const content = this.isExample ? null : this.content;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ content, palette, portrait }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ content }));
     } catch { /* rien à faire */ }
   }
 
@@ -59,8 +54,6 @@ export class WrappedModel extends EventTarget {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
       if (saved?.content?.stats) this.content = saved.content;
-      this.palette = saved?.palette ?? this.palette;
-      this.portrait = saved?.portrait ?? this.portrait;
     } catch { /* rien à faire */ }
   }
 }

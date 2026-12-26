@@ -40,9 +40,8 @@ header p { max-width: 46ch; margin: 0; }
 /* ---------- boutons ---------- */
 button { min-height: 44px; padding: 8px 18px; border: 2px solid var(--line); border-radius: 99px; background: var(--paper); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
 button:hover { background: var(--hover); }
-button.primary, button[aria-pressed='true'] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+button.primary { border-color: var(--ink); background: var(--ink); color: var(--paper); }
 button.primary:hover { background: #004182; }
-.dot { display: inline-block; width: 14px; height: 14px; margin-right: -3px; border-radius: 50%; vertical-align: -2px; }
 
 /* ---------- réglages ---------- */
 form { display: grid; gap: 18px; }
@@ -76,12 +75,6 @@ video { width: 100%; border-radius: 12px; background: #000; }
   #stage { max-height: 32svh; }
   #preview { padding-block: 6px; }
   #record, #image, #save { width: 100%; }
-}
-
-/* Tablette à la verticale : les réglages passent sur deux colonnes */
-@media (min-width: 600px) and (max-width: 899px) and (orientation: portrait) {
-  form { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
-  #in-app, #drop { grid-column: 1 / -1; }
 }
 
 /* Ordinateur, tablette à l'horizontale, téléphone couché : aperçu à gauche, réglages à droite */

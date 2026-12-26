@@ -39,7 +39,7 @@ js/views/             VUE : ce qu'on voit
   PlayerView.js         aperçu et barre de progression
   SettingsView.js       colonne de réglages
 js/controllers/       CONTRÔLEUR : relie les actions au modèle et aux vues
-  SettingsController.js fichier, style
+  SettingsController.js fichier
   PlayerController.js   lecture automatique en boucle
   ExportController.js   vidéo et image
 js/services/          musique, enregistrement vidéo, partage/téléchargement, appareil
@@ -54,7 +54,8 @@ et émet `change` → `app.js` redessine les vues.
 
 | Je veux... | Fichier |
 | --- | --- |
-| changer ou ajouter des couleurs | `js/views/palettes.js` |
+| changer les couleurs de la vidéo | `js/views/palettes.js` |
+| changer les couleurs de la page | haut de `css/style.css` |
 | ajouter une scène | un fichier dans `js/views/scenes/`, puis `scenes/index.js` |
 | changer l'ordre des scènes | `js/views/scenes/index.js` |
 | ajouter un genre | `js/models/genre.js` |
